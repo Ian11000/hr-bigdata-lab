@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv
+env/
+venv/
+
+# Spark / Hadoop
+*.jar
+spark-warehouse/
+metastore_db/
+
+# Large data
+!data/**/.gitkeep
+data/large_datasets/*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
