@@ -11,7 +11,7 @@
 - [x] Unit tests for data generation and transformations (`tests/`)
 
 ## Phase 3: Scale & Hive
-- [ ] Introduce larger datasets (millions of rows, partitioned Parquet)
+- [x] Introduce larger datasets (millions of rows, partitioned Parquet) — vectorized `generate_data.py`, `--format parquet --partition-by`
 - [ ] Use Hive for SQL-on-Hadoop
 - [ ] Add a Hive metastore + HDFS services to `docker-compose.yml`
 

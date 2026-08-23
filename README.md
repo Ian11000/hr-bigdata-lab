@@ -31,7 +31,8 @@ hr-bigdata-lab/
 ├── src/
 │   └── pyspark_jobs/
 │       ├── spark_session.py     # shared SparkSession factory
-│       ├── generate_data.py     # synthetic HR employee dataset
+│       ├── generate_data.py     # synthetic HR employee dataset (csv or partitioned parquet, scales to millions of rows)
+│       ├── io_utils.py          # shared csv/parquet loader
 │       ├── attrition_analysis.py  # clean + attrition/salary analytics
 │       └── benchmark.py         # Pandas vs PySpark timing comparison
 ├── tests/
@@ -57,6 +58,23 @@ python -m pyspark_jobs.benchmark
 # run tests
 pytest
 ```
+
+### Working with Larger Datasets
+`generate_data.py` is fully vectorized (NumPy/pandas), so it scales to millions of rows without a Python-level per-row loop. For anything beyond a few hundred thousand rows, write partitioned Parquet instead of CSV — every downstream job (`attrition_analysis.py`, `benchmark.py`) accepts a matching `--format` flag and reads it via the shared `io_utils.load_employees`:
+
+```bash
+# 2M rows, written as Parquet partitioned by department (data/employees_parquet/)
+python -m pyspark_jobs.generate_data --rows 2000000 --format parquet
+
+python -m pyspark_jobs.attrition_analysis --format parquet
+python -m pyspark_jobs.benchmark --format parquet
+
+# partition by a different column, or disable partitioning
+python -m pyspark_jobs.generate_data --rows 5000000 --format parquet --partition-by job_level
+python -m pyspark_jobs.generate_data --rows 5000000 --format parquet --partition-by ""
+```
+
+Generated data under `data/` is gitignored and regenerated on demand rather than committed.
 
 ### Roadmap
 - Phase 1: Docker environment setup (Hadoop + Spark) — done

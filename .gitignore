@@ -13,11 +13,10 @@ venv/
 spark-warehouse/
 metastore_db/
 
-# Large data
+# Generated data (regenerate via generate_data.py)
+data/*
+!data/.gitkeep
 !data/**/.gitkeep
-data/large_datasets/*
-data/*.csv
-data/output/
 
 # Notebook checkpoints
 .ipynb_checkpoints/

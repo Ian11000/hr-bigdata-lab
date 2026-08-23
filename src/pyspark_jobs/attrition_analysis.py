@@ -5,14 +5,8 @@ from pathlib import Path
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
+from pyspark_jobs.io_utils import load_employees
 from pyspark_jobs.spark_session import get_spark
-
-def load_employees(spark, path: str) -> DataFrame:
-    return (
-        spark.read.option("header", True)
-        .option("inferSchema", True)
-        .csv(path)
-    )
 
 
 def clean_employees(df: DataFrame) -> DataFrame:
@@ -72,10 +66,10 @@ def salary_by_level_and_department(df: DataFrame) -> DataFrame:
     )
 
 
-def run(input_path: str, output_dir: str) -> None:
+def run(input_path: str, output_dir: str, fmt: str = "csv") -> None:
     spark = get_spark("hr-attrition-analysis")
     try:
-        raw = load_employees(spark, input_path)
+        raw = load_employees(spark, input_path, fmt=fmt)
         clean = clean_employees(raw).cache()
 
         results = {
@@ -101,10 +95,13 @@ def run(input_path: str, output_dir: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     repo_root = Path(__file__).resolve().parents[2]
-    parser.add_argument("--input", default=str(repo_root / "data" / "employees.csv"))
+    parser.add_argument("--format", choices=["csv", "parquet"], default="csv")
+    parser.add_argument("--input", default=None)
     parser.add_argument("--output", default=str(repo_root / "data" / "output"))
     args = parser.parse_args()
-    run(args.input, args.output)
+
+    default_input = repo_root / "data" / ("employees.csv" if args.format == "csv" else "employees_parquet")
+    run(args.input or str(default_input), args.output, fmt=args.format)
 
 
 if __name__ == "__main__":
