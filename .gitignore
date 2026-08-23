@@ -16,6 +16,19 @@ metastore_db/
 # Large data
 !data/**/.gitkeep
 data/large_datasets/*
+data/*.csv
+data/output/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Packaging
+*.egg-info/
+build/
+dist/
+
+# Testing
+.pytest_cache/
 
 # IDE
 .idea/
